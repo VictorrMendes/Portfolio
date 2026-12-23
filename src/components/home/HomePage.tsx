@@ -379,8 +379,11 @@ export default function HomePage({ githubStats, lang }: { githubStats: GithubSta
             )}
             {selected.demo && tab === "preview" ? (
               <div className="overflow-y-auto p-6 sm:p-10">
+                <p className="mb-4 flex items-center justify-center gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-4 py-2.5 text-center text-sm text-[var(--ink)]">
+                  <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                  {t.projects.demoNote}
+                </p>
                 {selected.demo}
-                <p className="mt-6 text-center text-xs text-[var(--muted)]">{t.projects.demoNote}</p>
                 <div className="mt-8 border-t border-[var(--line)] pt-8">
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                     <a href={selected.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3.5 text-sm font-medium text-[#0a0908] transition-transform hover:-translate-y-0.5">

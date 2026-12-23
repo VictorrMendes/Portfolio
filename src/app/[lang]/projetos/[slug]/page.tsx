@@ -101,8 +101,11 @@ export default async function ProjectPage({ params }: Props) {
           {project.demo && (
             <section aria-labelledby="demo-title" className="mt-14">
               <h2 id="demo-title" className="pv-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">{t.tabPreview}</h2>
-              <div className="mt-6">{project.demo}</div>
-              <p className="mt-6 text-center text-xs text-[var(--muted)]">{t.demoNoteShort}</p>
+              <p className="mt-6 flex items-center justify-center gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-4 py-2.5 text-center text-sm text-[var(--ink)]">
+                <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                {t.demoNoteShort}
+              </p>
+              <div className="mt-4">{project.demo}</div>
             </section>
           )}
 
