@@ -10,7 +10,7 @@ const pt = {
   },
   jsonld: {
     jobTitle: "Engenheiro de Software Full Stack",
-    description: "Engenheiro de Software Full Stack em Juatuba, MG. Desenvolve aplicações web e mobile com React, Next.js, TypeScript e Python/Django.",
+    description: "Engenheiro de Software Full Stack em MG. Desenvolve aplicações web e mobile com React, Next.js, TypeScript e Python/Django.",
     profileName: "Victor Mendes de Souza | Engenheiro de Software Full Stack",
   },
   nav: {
@@ -67,7 +67,7 @@ const pt = {
     tabsAria: "Seções do projeto",
     tabPreview: "Preview interativo",
     tabAbout: "Sobre",
-    demoNote: "Demonstração simulada, com dados fictícios. O projeto real está no GitHub.",
+    demoNote: "Demonstração simulada, com dados fictícios. Confira o projeto no GitHub.",
     demoNoteShort: "Demonstração simulada, com dados fictícios.",
     access: "Acessar projeto",
     openPage: "Abrir página do projeto",
@@ -119,7 +119,7 @@ const en: typeof pt = {
   },
   jsonld: {
     jobTitle: "Full Stack Software Engineer",
-    description: "Full Stack Software Engineer based in Juatuba, MG, Brazil. Builds web and mobile applications with React, Next.js, TypeScript and Python/Django.",
+    description: "Full Stack Software Engineer based in MG, Brazil. Builds web and mobile applications with React, Next.js, TypeScript and Python/Django.",
     profileName: "Victor Mendes de Souza | Full Stack Software Engineer",
   },
   nav: {

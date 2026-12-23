@@ -12,9 +12,10 @@ function buildLlmsTxt(): string {
   lines.push("");
   lines.push(`> ${SITE.jobTitle}. ${SITE.tagline}`);
   lines.push("");
-  lines.push(`Portfólio: ${SITE.url}`);
-  lines.push(`GitHub: ${SITE.github}`);
-  lines.push(`LinkedIn: ${SITE.linkedin}`);
+  lines.push(`- [Portfólio](${SITE.url})`);
+  lines.push(`- [Portfolio in English](${SITE.url}/en)`);
+  lines.push(`- [GitHub](${SITE.github})`);
+  lines.push(`- [LinkedIn](${SITE.linkedin})`);
   lines.push("");
 
   lines.push("## Stack");
@@ -32,7 +33,7 @@ function buildLlmsTxt(): string {
 
   lines.push("## Projetos");
   projects.forEach((project) => {
-    lines.push(`- ${project.title} — ${project.shortDesc} [${project.tech.join(", ")}] (${SITE.url}/projetos/${project.slug}, ${project.link})`);
+    lines.push(`- [${project.title}](${SITE.url}/projetos/${project.slug}): ${project.shortDesc} (${project.tech.join(", ")}). [Repositório/projeto](${project.link})`);
   });
   lines.push("");
 
