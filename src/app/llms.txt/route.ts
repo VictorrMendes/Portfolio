@@ -32,7 +32,7 @@ function buildLlmsTxt(): string {
 
   lines.push("## Projetos");
   projects.forEach((project) => {
-    lines.push(`- ${project.title} — ${project.shortDesc} [${project.tech.join(", ")}] (${project.link})`);
+    lines.push(`- ${project.title} — ${project.shortDesc} [${project.tech.join(", ")}] (${SITE.url}/projetos/${project.slug}, ${project.link})`);
   });
   lines.push("");
 
