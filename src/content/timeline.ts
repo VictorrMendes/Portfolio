@@ -14,7 +14,7 @@ export const timeline: TimelineItem[] = [
     title: "Analista Desenvolvedor Fullstack",
     subtitle: "Franq (Fintech)",
     description:
-      "Debug e melhorias em sistemas React/Next.js (frontend) e Python/Django (backend). Monitoramento de logs AWS, integração com APIs de terceiros e desenvolvimento de novos projetos internos.",
+      "Debug e melhorias em sistemas React, Next.js e Vue (frontend) e Python/Django (backend). Criação e integração de webhooks e de APIs de terceiros, monitoramento de logs AWS e desenvolvimento de novos projetos internos.",
     list: [],
   },
   {
@@ -32,9 +32,7 @@ export const timeline: TimelineItem[] = [
     list: [
       { name: "React / JavaScript", date: "2025" },
       { name: "Python / Django", date: "2025" },
-      { name: "Linux Professional", date: "2025" },
       { name: "Git e GitHub", date: "2025" },
-      { name: "Arquitetura de Redes", date: "2025" },
     ],
   },
   {
@@ -43,10 +41,9 @@ export const timeline: TimelineItem[] = [
     title: "Analista de Operações",
     subtitle: "Next Rental / Mills",
     description:
-      "Desenvolvi um app fullstack de controle de frotas (Next.js + Django) usado na operação real. Dashboards Power BI para KPIs gerenciais. Desenvolvi bot de automação Python que reduziu abertura de OS de 15min para 3min.",
+      "Desenvolvi um app fullstack (Next.js + Django) usado em produção por uma operação real e um bot em Python que reduziu uma rotina manual de 15 para 3 minutos.",
     list: [
       { name: "Automação com Python", date: "" },
-      { name: "Gestão de Frotas", date: "" },
     ],
   },
   {
@@ -57,17 +54,6 @@ export const timeline: TimelineItem[] = [
     list: [
       { name: "Desenvolvimento React", date: "" },
       { name: "Portfólios e E-commerces", date: "" },
-      { name: "Infraestrutura Web", date: "" },
-    ],
-  },
-  {
-    category: "Experiência",
-    year: "05/2022 - 10/2024",
-    title: "Auxiliar Logístico",
-    subtitle: "Palácio Dos Leilões",
-    list: [
-      { name: "Coordenação de Setor", date: "" },
-      { name: "Relacionamento B2B", date: "" },
     ],
   },
 ];
