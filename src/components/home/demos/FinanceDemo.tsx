@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   LayoutDashboard, Receipt, CalendarClock, PiggyBank, CreditCard, Landmark, Tags, PieChart as PieIcon, User,
-  ChevronLeft, ChevronRight, Calendar, ArrowUpCircle, ArrowDownCircle, DollarSign, Bell, AlertCircle, CheckCircle2, Clock, Search, Wallet,
+  Menu, X, ChevronLeft, ChevronRight, Calendar, ArrowUpCircle, ArrowDownCircle, DollarSign, Bell, AlertCircle, CheckCircle2, Clock, Search, Wallet,
 } from "lucide-react";
 import { ym, resumoMes, type Tipo, type Lanc, type Conta } from "./finance-calc";
 import { LANG_TAG, type Lang } from "@/lib/i18n";
@@ -105,6 +105,7 @@ export default function FinanceDemo({ lang = "pt" }: { lang?: Lang }) {
   const fmtDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(tag, { timeZone: "UTC" });
   const fmtDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(tag, { day: "2-digit", month: "2-digit", timeZone: "UTC" });
   const [view, setView] = useState<View>("painel");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [mes, setMes] = useState({ y: 2026, m: 12 });
   const [lanc, setLanc] = useState(() => seedLanc(t.descs));
   const [contas, setContas] = useState(() => seedContas(t.bills));
@@ -134,13 +135,19 @@ export default function FinanceDemo({ lang = "pt" }: { lang?: Lang }) {
   return (
     <div className="overflow-hidden rounded-2xl bg-slate-50 text-slate-900 shadow-2xl">
       <div className="flex h-[600px] flex-col md:flex-row">
-        <aside className="flex shrink-0 flex-col bg-slate-950 text-white md:w-[210px] md:border-r md:border-white/5">
-          <div className="px-5 pb-2 pt-4 text-xl font-black italic tracking-tighter md:p-6">FINANCE<span className="text-emerald-500">VM</span></div>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:gap-1.5 md:overflow-y-auto md:px-3 md:pb-0">
+        <aside className="relative z-20 flex shrink-0 flex-col bg-slate-950 text-white md:w-[210px] md:border-r md:border-white/5">
+          <div className="flex items-center justify-between px-5 py-3 md:block md:p-6">
+            <span className="text-xl font-black italic tracking-tighter">FINANCE<span className="text-emerald-500">VM</span></span>
+            <button type="button" aria-label="Menu" aria-expanded={menuOpen} aria-controls="finance-nav" onClick={() => setMenuOpen((o) => !o)}
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-xl bg-white/[.08] text-white transition hover:bg-white/[.14] md:hidden">
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+          <nav id="finance-nav" className={`${menuOpen ? "flex" : "hidden"} absolute inset-x-2 top-full z-30 flex-col gap-1 rounded-2xl bg-slate-950 p-2 shadow-2xl ring-1 ring-white/10 md:static md:inset-auto md:flex md:flex-1 md:gap-1.5 md:overflow-y-auto md:rounded-none md:bg-transparent md:p-0 md:px-3 md:shadow-none md:ring-0`}>
             {NAV_META.map((l, i) => {
               const active = l.view === view;
               return (
-                <button key={i} type="button" disabled={!l.view} onClick={() => l.view && setView(l.view)} title={l.view ? undefined : t.soon}
+                <button key={i} type="button" disabled={!l.view} onClick={() => { if (l.view) { setView(l.view); setMenuOpen(false); } }} title={l.view ? undefined : t.soon}
                   className={`group flex shrink-0 items-center justify-between rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition-all ${active ? "border border-emerald-500/20 bg-emerald-600/10 text-emerald-400" : l.view ? "cursor-pointer text-slate-400 hover:bg-white/5 hover:text-slate-100" : "cursor-default text-slate-600"}`}>
                   <span className="flex items-center gap-2.5"><l.icon size={16} className={active ? "text-emerald-400" : "text-slate-500"} />{t.nav[i]}</span>
                   {active && <span className="hidden h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] md:block" />}
