@@ -67,7 +67,7 @@ const pt = {
     tabsAria: "Seções do projeto",
     tabPreview: "Preview interativo",
     tabAbout: "Sobre",
-    demoNote: "Demonstração simulada, com dados fictícios. O projeto real está no GitHub.",
+    demoNote: "Demonstração simulada, com dados fictícios.",
     demoNoteShort: "Demonstração simulada, com dados fictícios.",
     access: "Acessar projeto",
     openPage: "Abrir página do projeto",
