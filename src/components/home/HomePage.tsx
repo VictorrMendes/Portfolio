@@ -221,7 +221,7 @@ export default function HomePage({ githubStats, lang }: { githubStats: GithubSta
               {cats.map((c) => (
                 <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}
                   className={`pv-mono inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-[0.12em] transition-colors ${cat === c ? "border-[var(--ink)] bg-[var(--ink)] text-[#0a0908]" : "border-[var(--line-strong)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)]"}`}>
-                  {c === ALL ? t.projects.all : (t.projects.cats[c] ?? c)}<span className="opacity-60">{countOf(c)}</span>
+                  {c === ALL ? t.projects.all : (t.projects.cats[c] ?? c)}<span>{countOf(c)}</span>
                 </button>
               ))}
             </div>
