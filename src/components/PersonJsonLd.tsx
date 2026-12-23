@@ -1,21 +1,13 @@
-import { SITE } from "@/content/site";
+import { buildSiteJsonLd } from "@/lib/jsonld";
+import type { Lang } from "@/lib/i18n";
 
-const PersonJsonLd = () => {
-  const json = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: SITE.name,
-    jobTitle: SITE.jobTitle,
-    url: SITE.url,
-    sameAs: [SITE.github, SITE.linkedin],
-  };
-
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(json) }}
-    />
-  );
-};
+const PersonJsonLd = ({ lang }: { lang: Lang }) => (
+  <script
+    type="application/ld+json"
+    dangerouslySetInnerHTML={{
+      __html: JSON.stringify(buildSiteJsonLd(lang)).replace(/</g, "\\u003c"),
+    }}
+  />
+);
 
 export default PersonJsonLd;

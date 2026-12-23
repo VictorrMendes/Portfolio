@@ -22,8 +22,8 @@ function buildLlmsTxt(): string {
   lines.push("");
 
   lines.push("## Experiência");
-  timeline
-    .filter((item) => item.category === "Experiência")
+  timeline.pt
+    .filter((item) => item.kind === "work")
     .forEach((item) => {
       const header = `- ${item.subtitle} — ${item.title} (${item.year})`;
       lines.push(item.description ? `${header}: ${item.description}` : header);
@@ -32,7 +32,7 @@ function buildLlmsTxt(): string {
 
   lines.push("## Projetos");
   projects.forEach((project) => {
-    lines.push(`- ${project.title} — ${project.shortDesc} [${project.tech.join(", ")}] (${project.link})`);
+    lines.push(`- ${project.title} — ${project.shortDesc} [${project.tech.join(", ")}] (${SITE.url}/projetos/${project.slug}, ${project.link})`);
   });
   lines.push("");
 
