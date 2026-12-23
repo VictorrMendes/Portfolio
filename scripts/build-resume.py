@@ -96,7 +96,7 @@ DATA = {
     },
     "en": {
         "headings": {"summary": "PROFESSIONAL SUMMARY", "contact": "CONTACT", "history": "WORK HISTORY", "edu": "EDUCATION", "courses": "COURSES"},
-        "contact": "<p><b>Phone:</b> +55 (31) 99818-6472<br><b>Email:</b> victo.mendes.souza@gmail.com<br><b>Location:</b> Juatuba, MG, Brazil</p>",
+        "contact": "<p><b>Phone:</b> +55 (31) 99818-6472<br><b>Email:</b> victo.mendes.souza@gmail.com<br><b>Location:</b> MG, Brazil</p>",
         "summary": "<p>Full stack software engineer and Computer Science student. I work at a fintech with React, Next.js and Vue on the front-end and Python/Django on the back-end, building and integrating webhooks and third-party APIs and monitoring AWS logs. I build web and mobile applications end to end, with attention to code clarity and testing.</p><p class='g'>I constantly improve my applications, prioritizing performance, usability and good development practices.</p>",
         "proj": "<p><b>Some finished projects, available on my GitHub:</b></p><ul>"
         + proj("Psique", "management platform for psychology clinics, with scheduling, records, session packages and billing. Next.js, TypeScript, Django/DRF, JWT, PostgreSQL and Docker.")
