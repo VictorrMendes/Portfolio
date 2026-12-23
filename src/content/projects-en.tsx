@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 import { WRAP, H, UL, B } from "@/content/project-styles";
+import PsiqueDemo from "@/components/home/demos/PsiqueDemo";
+import FinanceDemo from "@/components/home/demos/FinanceDemo";
+import EntrelinhasDemo from "@/components/home/demos/EntrelinhasDemo";
 
 /* Versão em inglês dos textos dos projetos (chave = slug). O que não está aqui cai no português. */
-export const projectsEn: Record<string, { shortDesc: string; content: ReactNode }> = {
+export const projectsEn: Record<string, { shortDesc: string; content: ReactNode; demo?: ReactNode }> = {
   psique: {
+    demo: <PsiqueDemo lang="en" />,
     shortDesc: "Management platform for psychology clinics: scheduling, clinical records, session packages and billing, with a Django API and a Next.js interface.",
     content: (
       <div className={WRAP}>
@@ -45,6 +49,7 @@ export const projectsEn: Record<string, { shortDesc: string; content: ReactNode 
     ),
   },
   financevm: {
+    demo: <FinanceDemo lang="en" />,
     shortDesc: "A personal finance manager with an assets dashboard, charts and a payment calendar. Next.js 15 + TypeScript + Django. Deployed on Vercel.",
     content: (
       <div className={WRAP}>
@@ -82,6 +87,7 @@ export const projectsEn: Record<string, { shortDesc: string; content: ReactNode 
     ),
   },
   entrelinhas: {
+    demo: <EntrelinhasDemo lang="en" />,
     shortDesc: "A bilingual book reader for Android. Tap a word and the translation comes in the sense of the sentence, with AI to explain passages and listening practice.",
     content: (
       <div className={WRAP}>
