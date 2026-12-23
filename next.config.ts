@@ -27,8 +27,26 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  experimental: { globalNotFound: true },
   images: {
     qualities: [50, 75, 90],
+  },
+  // PT fica em / e /projetos/<slug>; internamente tudo vive em app/[lang]. EN fica em /en e /en/projects/<slug>.
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/pt" },
+        { source: "/projetos/:slug", destination: "/pt/projetos/:slug" },
+        { source: "/en/projects/:slug", destination: "/en/projetos/:slug" },
+      ],
+    };
+  },
+  async redirects() {
+    return [
+      { source: "/pt", destination: "/", permanent: true },
+      { source: "/pt/:path*", destination: "/:path*", permanent: true },
+      { source: "/en/projetos/:slug", destination: "/en/projects/:slug", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];

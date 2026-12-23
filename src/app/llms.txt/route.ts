@@ -22,8 +22,8 @@ function buildLlmsTxt(): string {
   lines.push("");
 
   lines.push("## Experiência");
-  timeline
-    .filter((item) => item.category === "Experiência")
+  timeline.pt
+    .filter((item) => item.kind === "work")
     .forEach((item) => {
       const header = `- ${item.subtitle} — ${item.title} (${item.year})`;
       lines.push(item.description ? `${header}: ${item.description}` : header);

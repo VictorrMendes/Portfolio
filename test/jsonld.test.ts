@@ -54,3 +54,14 @@ test("nenhum valor undefined, vazio ou null", () => {
   };
   walk(data, "$");
 });
+
+test("versão em inglês: idioma, textos e @ids próprios, Person compartilhado", () => {
+  const en = buildSiteJsonLd("en")["@graph"] as unknown as Node[];
+  const pick = (t: string) => en.find((n) => n["@type"] === t)!;
+  assert.equal(pick("WebSite").inLanguage, "en");
+  assert.equal(pick("ProfilePage").url, "https://www.vmstorm.com.br/en");
+  assert.equal(pick("Person")["@id"], byType("Person")["@id"]);
+  assert.match(pick("Person").jobTitle as string, /Full Stack Software Engineer/);
+  const ids = [...graph, ...en].map((n) => n["@id"]);
+  assert.equal(new Set(ids).size, ids.length - 1); // só o Person se repete
+});

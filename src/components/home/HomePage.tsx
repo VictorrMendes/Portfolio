@@ -6,8 +6,11 @@ import Link from "next/link";
 import { ArrowUpRight, Mail, MessageCircle, X } from "lucide-react";
 import { SITE } from "@/content/site";
 import { skills } from "@/content/skills";
-import { projects, type Project } from "@/content/projects";
+import type { Project } from "@/content/projects";
+import { localizedProjects } from "@/content/projects-i18n";
 import { timeline } from "@/content/timeline";
+import { ui } from "@/content/ui";
+import { homePath, otherLang, projectPath, type Lang } from "@/lib/i18n";
 import type { GithubStats } from "@/lib/github";
 import Modal from "@/components/ui/Modal";
 import About from "./About";
@@ -16,20 +19,11 @@ import Hero from "./Hero";
 import "./home.css";
 
 /* ================= DADOS ================= */
-const NAV = [
-  { id: "inicio", label: "Início" },
-  { id: "sobre", label: "Sobre" },
-  { id: "projetos", label: "Projetos" },
-  { id: "trajetoria", label: "Trajetória" },
-  { id: "contato", label: "Contato" },
-];
-
 const STACK = skills.map((s) => s.s);
 const SHORT_NAME = SITE.name.split(" ").slice(0, 2).join(" ");
 const FEATURED = 3; // os N primeiros da lista filtrada ganham destaque; o resto vira card pequeno
 
-const CATS = ["Todos", ...Array.from(new Set(projects.map((p) => p.cat)))];
-const countOf = (c: string) => (c === "Todos" ? projects.length : projects.filter((p) => p.cat === c).length);
+const ALL = "__all__"; // chave interna do filtro "Todos"/"All"
 
 const HALO = [
   "conic-gradient(from 90deg, #ff6b3d, #ffb347, #ff6b3d)",
@@ -72,7 +66,9 @@ function spot(e: React.MouseEvent<HTMLElement>) {
 }
 
 /* ================= NAV flutuante com scroll-spy ================= */
-function FloatingNav() {
+function FloatingNav({ lang }: { lang: Lang }) {
+  const t = ui[lang].nav;
+  const other = otherLang(lang);
   const [active, setActive] = useState("inicio");
   const listRef = useRef<HTMLUListElement>(null);
   const indRef = useRef<HTMLSpanElement>(null);
@@ -82,9 +78,9 @@ function FloatingNav() {
       (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }),
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    NAV.forEach((n) => { const el = document.getElementById(n.id); if (el) io.observe(el); });
+    t.items.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
     return () => io.disconnect();
-  }, []);
+  }, [t.items]);
 
   useEffect(() => {
     const li = listRef.current?.querySelector<HTMLElement>(`[data-id="${active}"]`);
@@ -94,18 +90,22 @@ function FloatingNav() {
 
   return (
     <header className="fixed left-1/2 top-5 z-40 -translate-x-1/2">
-      <nav aria-label="Principal" className="flex items-center gap-1 rounded-full border border-[var(--line-strong)] bg-[#0a0908]/70 p-1.5 backdrop-blur-xl">
+      <nav aria-label={t.aria} className="flex items-center gap-1 rounded-full border border-[var(--line-strong)] bg-[#0a0908]/70 p-1.5 backdrop-blur-xl">
         <ul ref={listRef} className="relative flex items-center">
           <span ref={indRef} aria-hidden className="pv-nav-ind absolute left-0 top-0 h-full rounded-full bg-[var(--surface-2)] ring-1 ring-[var(--line-strong)]" />
-          {NAV.map((n) => (
-            <li key={n.id} data-id={n.id} className="relative">
-              <a href={`#${n.id}`} aria-current={active === n.id ? "true" : undefined}
-                className={`block rounded-full px-3.5 py-2 text-[13px] transition-colors sm:px-4 ${active === n.id ? "text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>
-                {n.label}
+          {t.items.map(([id, label]) => (
+            <li key={id} data-id={id} className="relative">
+              <a href={`#${id}`} aria-current={active === id ? "true" : undefined}
+                className={`block rounded-full px-3.5 py-2 text-[13px] transition-colors sm:px-4 ${active === id ? "text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>
+                {label}
               </a>
             </li>
           ))}
         </ul>
+        <Link href={homePath(other)} hrefLang={other} lang={other} aria-label={t.switchLabel}
+          className="pv-mono ml-1 inline-flex min-h-9 items-center rounded-full border border-[var(--line-strong)] px-3 text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]">
+          {t.switchShort}
+        </Link>
       </nav>
     </header>
   );
@@ -133,10 +133,14 @@ function Shot({ src, alt }: { src?: string; alt: string }) {
 }
 
 /* ================= PÁGINA ================= */
-export default function HomePage({ githubStats }: { githubStats: GithubStats | null }) {
+export default function HomePage({ githubStats, lang }: { githubStats: GithubStats | null; lang: Lang }) {
+  const t = ui[lang];
+  const projects = localizedProjects(lang);
+  const cats = [ALL, ...Array.from(new Set(projects.map((p) => p.cat)))];
+  const countOf = (c: string) => (c === ALL ? projects.length : projects.filter((p) => p.cat === c).length);
   const rootRef = useRef<HTMLDivElement>(null);
   const tlRef = useRef<HTMLDivElement>(null);
-  const [cat, setCat] = useState("Todos");
+  const [cat, setCat] = useState(ALL);
   const [selected, setSelected] = useState<Project | null>(null);
   const [tab, setTab] = useState<"preview" | "sobre">("sobre");
   const openProject = (p: Project) => { setSelected(p); setTab(p.demo ? "preview" : "sobre"); };
@@ -147,7 +151,7 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
     openProject(p);
   };
 
-  const list = projects.filter((p) => cat === "Todos" || p.cat === cat);
+  const list = projects.filter((p) => cat === ALL || p.cat === cat);
   const feat = list.slice(0, FEATURED);
   const small = list.slice(FEATURED);
 
@@ -183,14 +187,14 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
       <div className="pv-grid" aria-hidden />
       <div className="pv-grid-lit" aria-hidden />
       <div className="pv-glow" aria-hidden />
-      <FloatingNav />
+      <FloatingNav lang={lang} />
 
       <main id="conteudo-principal" tabIndex={-1} className="relative z-10 focus:outline-none">
         {/* ============ HERO ============ */}
-        <Hero />
+        <Hero lang={lang} />
 
         {/* ============ MARQUEE ============ */}
-        <div className="border-y border-[var(--line)] bg-[var(--surface)]/40 py-5 [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]" aria-label="Tecnologias">
+        <div className="border-y border-[var(--line)] bg-[var(--surface)]/40 py-5 [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent)]" aria-label={t.marqueeAria}>
           <div className="pv-marquee">
             {[...STACK, ...STACK].map((s, i) => (
               <span key={i} className="pv-mono flex items-center gap-10 pr-10 text-sm uppercase tracking-[0.18em] text-[var(--muted)]">
@@ -201,23 +205,23 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
         </div>
 
         {/* ============ SOBRE ============ */}
-        <Reveal><About githubStats={githubStats} /></Reveal>
+        <Reveal><About githubStats={githubStats} lang={lang} /></Reveal>
 
         {/* ============ PROJETOS ============ */}
         <section id="projetos" className="mx-auto max-w-6xl px-6 py-28">
           <Reveal>
-            <p className="pv-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">02 — Projetos</p>
+            <p className="pv-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">{t.projects.eyebrow}</p>
             <h2 className="mt-4 max-w-3xl text-[clamp(1.9rem,4.4vw,3.4rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
-              Projetos que <span className="pv-serif text-[var(--accent-2)]">construí</span> de ponta a ponta.
+              {t.projects.titleParts[0]}<span className="pv-serif text-[var(--accent-2)]">{t.projects.titleParts[1]}</span>{t.projects.titleParts[2]}
             </h2>
           </Reveal>
 
           <Reveal delay={120}>
-            <div role="group" aria-label="Filtrar projetos" className="mt-10 flex flex-wrap gap-2">
-              {CATS.map((c) => (
+            <div role="group" aria-label={t.projects.filterAria} className="mt-10 flex flex-wrap gap-2">
+              {cats.map((c) => (
                 <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}
                   className={`pv-mono inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-[0.12em] transition-colors ${cat === c ? "border-[var(--ink)] bg-[var(--ink)] text-[#0a0908]" : "border-[var(--line-strong)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--ink)]"}`}>
-                  {c}<span className="opacity-60">{countOf(c)}</span>
+                  {c === ALL ? t.projects.all : (t.projects.cats[c] ?? c)}<span className="opacity-60">{countOf(c)}</span>
                 </button>
               ))}
             </div>
@@ -227,7 +231,7 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
             {feat.map((p, i) => (
               <Reveal key={`${cat}-${p.title}`}>
                 <div className={`pv-proj group grid items-center gap-10 lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
-                  <button type="button" onClick={() => openProject(p)} onMouseMove={spot} aria-label={`Abrir ${p.title}`}
+                  <button type="button" onClick={() => openProject(p)} onMouseMove={spot} aria-label={t.projects.open(p.title)}
                     className="pv-card relative block min-h-[300px] w-full cursor-pointer p-8 text-left sm:p-12">
                     <div className="pv-halo absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-50 blur-3xl" style={{ background: HALO[i % HALO.length] }} aria-hidden />
                     <div className="relative w-full"><Shot src={p.image} alt={p.title} /></div>
@@ -235,13 +239,13 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
                   <div>
                     <span className="pv-mono text-sm text-[var(--accent)]">{String(i + 1).padStart(2, "0")}</span>
                     <h3 className="mt-3 text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">{p.title}</h3>
-                    <p className="pv-mono mt-2 text-xs uppercase tracking-[0.14em] text-[var(--muted)]">{p.cat}</p>
+                    <p className="pv-mono mt-2 text-xs uppercase tracking-[0.14em] text-[var(--muted)]">{t.projects.cats[p.cat] ?? p.cat}</p>
                     <p className="mt-5 max-w-md leading-relaxed text-[var(--muted)]">{p.shortDesc}</p>
                     <div className="mt-6 flex flex-wrap gap-2">
-                      {p.tech.map((t) => <span key={t} className="pv-mono rounded-full border border-[var(--line-strong)] px-3 py-1 text-xs text-[var(--muted)]">{t}</span>)}
+                      {p.tech.map((tech) => <span key={tech} className="pv-mono rounded-full border border-[var(--line-strong)] px-3 py-1 text-xs text-[var(--muted)]">{tech}</span>)}
                     </div>
-                    <Link href={`/projetos/${p.slug}`} onClick={(e) => openFromLink(e, p)} className="pv-ul mt-6 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-                      Ver estudo de caso <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <Link href={projectPath(lang, p.slug)} onClick={(e) => openFromLink(e, p)} className="pv-ul mt-6 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+                      {t.projects.viewCase} <ArrowUpRight size={16} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                     </Link>
                   </div>
                 </div>
@@ -251,19 +255,19 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
 
           {small.length > 0 && (
             <Reveal key={cat} className="mt-28">
-              <p className="pv-mono mb-5 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">Outros projetos</p>
+              <p className="pv-mono mb-5 text-xs uppercase tracking-[0.2em] text-[var(--muted)]">{t.projects.others}</p>
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {small.map((p) => (
                   <div key={p.slug} onMouseMove={spot} className="pv-card group flex flex-col p-6 text-left">
                     <div className="flex items-start justify-between gap-3">
                       {/* link esticado: o ::after cobre o card inteiro, então o card todo é clicável */}
                       <h3 className="text-lg font-medium">
-                        <Link href={`/projetos/${p.slug}`} onClick={(e) => openFromLink(e, p)} className="cursor-pointer after:absolute after:inset-0 after:rounded-[18px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[var(--accent)]">{p.title}</Link>
+                        <Link href={projectPath(lang, p.slug)} onClick={(e) => openFromLink(e, p)} className="cursor-pointer after:absolute after:inset-0 after:rounded-[18px] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[var(--accent)]">{p.title}</Link>
                       </h3>
                       <ArrowUpRight size={18} className="shrink-0 text-[var(--muted)] transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--accent)]" />
                     </div>
                     <p className="mt-3 flex-grow text-sm leading-relaxed text-[var(--muted)]">{p.shortDesc}</p>
-                    <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1">{p.tech.map((t) => <span key={t} className="pv-mono text-xs text-[var(--muted)]">#{t}</span>)}</div>
+                    <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1">{p.tech.map((tech) => <span key={tech} className="pv-mono text-xs text-[var(--muted)]">#{tech}</span>)}</div>
                   </div>
                 ))}
               </div>
@@ -274,28 +278,28 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
         {/* ============ TRAJETÓRIA ============ */}
         <section id="trajetoria" className="mx-auto max-w-6xl px-6 py-28">
           <Reveal>
-            <p className="pv-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">03 — Trajetória</p>
+            <p className="pv-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">{t.journey.eyebrow}</p>
             <h2 className="mt-4 max-w-3xl text-[clamp(1.9rem,4.4vw,3.4rem)] font-semibold leading-[1.05] tracking-[-0.03em]">
-              Como cheguei <span className="pv-serif text-[var(--accent-2)]">até aqui</span>.
+              {t.journey.titleParts[0]}<span className="pv-serif text-[var(--accent-2)]">{t.journey.titleParts[1]}</span>{t.journey.titleParts[2]}
             </h2>
           </Reveal>
           <div ref={tlRef} className="relative mt-16 pl-8 sm:pl-12">
             <div className="absolute bottom-0 left-[7px] top-0 w-px bg-[var(--line)] sm:left-[11px]" aria-hidden />
             <div className="pv-tl-fill absolute bottom-0 left-[7px] top-0 w-px bg-gradient-to-b from-[var(--accent)] to-[var(--accent-2)] sm:left-[11px]" aria-hidden />
             <ol className="space-y-14">
-              {timeline.map((t, i) => (
+              {timeline[lang].map((it, i) => (
                 <li key={i} className="relative">
                   <span className="absolute -left-8 top-1.5 h-[15px] w-[15px] rounded-full border-2 border-[var(--accent)] bg-[var(--bg)] sm:-left-12 sm:h-[23px] sm:w-[23px]" aria-hidden />
                   <Reveal>
-                    <p className="pv-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">{t.title ? `${t.category} · ` : ""}{t.year}</p>
+                    <p className="pv-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">{it.title ? `${it.category} · ` : ""}{it.year}</p>
                     <h3 className="mt-2 text-2xl font-semibold tracking-[-0.02em]">
-                      {t.title || t.category}
-                      {t.subtitle && <span className="pv-serif text-[var(--muted)]"> · {t.subtitle}</span>}
+                      {it.title || it.category}
+                      {it.subtitle && <span className="pv-serif text-[var(--muted)]"> · {it.subtitle}</span>}
                     </h3>
-                    {t.description && <p className="mt-3 max-w-2xl leading-relaxed text-[var(--muted)]">{t.description}</p>}
-                    {t.list.length > 0 && (
+                    {it.description && <p className="mt-3 max-w-2xl leading-relaxed text-[var(--muted)]">{it.description}</p>}
+                    {it.list.length > 0 && (
                       <ul className="mt-4 flex flex-wrap gap-2">
-                        {t.list.map((li) => <li key={li.name} className="pv-mono rounded-full border border-[var(--line-strong)] px-3 py-1 text-xs text-[var(--muted)]">{li.name}</li>)}
+                        {it.list.map((li) => <li key={li.name} className="pv-mono rounded-full border border-[var(--line-strong)] px-3 py-1 text-xs text-[var(--muted)]">{li.name}</li>)}
                       </ul>
                     )}
                   </Reveal>
@@ -311,11 +315,11 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
             <div onMouseMove={spot} className="pv-card relative grid gap-12 px-8 py-16 sm:px-14 lg:grid-cols-[1.1fr_1fr] lg:items-center">
               <div className="pv-ember left-0 top-0 h-[300px] w-[500px] bg-[var(--accent)]/20" aria-hidden />
               <div className="relative">
-                <p className="pv-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">04 — Contato</p>
+                <p className="pv-mono text-xs uppercase tracking-[0.2em] text-[var(--accent)]">{t.contact.eyebrow}</p>
                 <h2 className="mt-5 text-[clamp(2.2rem,5vw,4rem)] font-semibold leading-[1] tracking-[-0.035em]">
-                  Vamos construir algo <span className="pv-serif pv-gradtext pr-1">que importa</span>?
+                  {t.contact.titleParts[0]}<span className="pv-serif pv-gradtext pr-1">{t.contact.titleParts[1]}</span>{t.contact.titleParts[2]}
                 </h2>
-                <p className="mt-6 max-w-md text-[var(--muted)]">Tem um projeto, uma oportunidade ou só quer trocar uma ideia? Manda uma mensagem.</p>
+                <p className="mt-6 max-w-md text-[var(--muted)]">{t.contact.text}</p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   {SOCIALS.map((s) => (
                     <a key={s.label} href={s.href} {...(s.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
@@ -325,7 +329,7 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
                   ))}
                 </div>
               </div>
-              <div className="relative"><ContactForm /></div>
+              <div className="relative"><ContactForm lang={lang} /></div>
             </div>
           </Reveal>
         </section>
@@ -334,7 +338,7 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
       <footer className="relative z-10 mx-auto max-w-6xl overflow-hidden px-6 pt-8 [container-type:inline-size]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-8 text-sm text-[var(--muted)]">
           <span>© {new Date().getFullYear()} {SITE.name}</span>
-          <nav aria-label="Redes" className="flex gap-6">
+          <nav aria-label={t.contact.socialsAria} className="flex gap-6">
             {SOCIALS.filter((s) => s.href.startsWith("http")).map((s) => (
               <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="pv-ul inline-flex min-h-9 items-center hover:text-[var(--ink)]">{s.label}</a>
             ))}
@@ -353,21 +357,21 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
             <div className={`relative shrink-0 overflow-hidden border-b border-[var(--line)] ${selected.demo && tab === "preview" ? "h-28 sm:h-32" : "h-40 sm:h-56"}`}>
               {selected.image && <Image src={selected.image} alt="" fill sizes="896px" className="object-cover opacity-30 blur-[2px]" />}
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--surface)] to-transparent" />
-              <button type="button" onClick={() => setSelected(null)} aria-label="Fechar"
+              <button type="button" onClick={() => setSelected(null)} aria-label={t.projects.close}
                 className="absolute right-4 top-4 z-20 cursor-pointer rounded-full border border-[var(--line-strong)] bg-[var(--bg)]/70 p-2 text-[var(--ink)] backdrop-blur transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">
                 <X size={18} />
               </button>
               <div className="absolute bottom-5 left-6 z-10 sm:left-8">
-                <p className="pv-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">{selected.cat}</p>
+                <p className="pv-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">{t.projects.cats[selected.cat] ?? selected.cat}</p>
                 <h3 className="mt-1 text-3xl font-semibold tracking-[-0.025em] sm:text-5xl">{selected.title}</h3>
               </div>
             </div>
             {selected.demo && (
-              <div role="tablist" aria-label="Seções do projeto" className="flex shrink-0 gap-1 border-b border-[var(--line)] px-6 pt-3 sm:px-10">
-                {(["preview", "sobre"] as const).map((t) => (
-                  <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-                    className={`pv-mono -mb-px cursor-pointer border-b-2 px-4 py-2.5 text-xs uppercase tracking-[0.14em] transition-colors ${tab === t ? "border-[var(--accent)] text-[var(--ink)]" : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"}`}>
-                    {t === "preview" ? "Preview interativo" : "Sobre"}
+              <div role="tablist" aria-label={t.projects.tabsAria} className="flex shrink-0 gap-1 border-b border-[var(--line)] px-6 pt-3 sm:px-10">
+                {(["preview", "sobre"] as const).map((tabKey) => (
+                  <button key={tabKey} type="button" role="tab" aria-selected={tab === tabKey} onClick={() => setTab(tabKey)}
+                    className={`pv-mono -mb-px cursor-pointer border-b-2 px-4 py-2.5 text-xs uppercase tracking-[0.14em] transition-colors ${tab === tabKey ? "border-[var(--accent)] text-[var(--ink)]" : "border-transparent text-[var(--muted)] hover:text-[var(--ink)]"}`}>
+                    {tabKey === "preview" ? t.projects.tabPreview : t.projects.tabAbout}
                   </button>
                 ))}
               </div>
@@ -375,28 +379,28 @@ export default function HomePage({ githubStats }: { githubStats: GithubStats | n
             {selected.demo && tab === "preview" ? (
               <div className="overflow-y-auto p-6 sm:p-10">
                 {selected.demo}
-                <p className="mt-6 text-center text-xs text-[var(--muted)]">Demonstração simulada, com dados fictícios. O projeto real está no GitHub.</p>
+                <p className="mt-6 text-center text-xs text-[var(--muted)]">{t.projects.demoNote}</p>
                 <div className="mt-8 border-t border-[var(--line)] pt-8">
                   <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                     <a href={selected.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3.5 text-sm font-medium text-[#0a0908] transition-transform hover:-translate-y-0.5">
-                      Acessar projeto <ArrowUpRight size={16} />
+                      {t.projects.access} <ArrowUpRight size={16} />
                     </a>
-                    <Link href={`/projetos/${selected.slug}`} className="pv-ul inline-flex min-h-11 items-center text-sm font-medium">Abrir página do projeto</Link>
+                    <Link href={projectPath(lang, selected.slug)} className="pv-ul inline-flex min-h-11 items-center text-sm font-medium">{t.projects.openPage}</Link>
                   </div>
                 </div>
               </div>
             ) : (
             <div className="overflow-y-auto p-6 sm:p-10">
               <div className="mb-8 flex flex-wrap gap-2 border-b border-[var(--line)] pb-6">
-                {selected.tech.map((t) => <span key={t} className="pv-mono rounded-full border border-[var(--line-strong)] px-3 py-1 text-xs text-[var(--muted)]">{t}</span>)}
+                {selected.tech.map((tech) => <span key={tech} className="pv-mono rounded-full border border-[var(--line-strong)] px-3 py-1 text-xs text-[var(--muted)]">{tech}</span>)}
               </div>
               <div>{selected.content}</div>
               <div className="mt-10 border-t border-[var(--line)] pt-8">
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
                   <a href={selected.link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3.5 text-sm font-medium text-[#0a0908] transition-transform hover:-translate-y-0.5">
-                    Acessar projeto <ArrowUpRight size={16} />
+                    {t.projects.access} <ArrowUpRight size={16} />
                   </a>
-                  <Link href={`/projetos/${selected.slug}`} className="pv-ul inline-flex min-h-11 items-center text-sm font-medium">Abrir página do projeto</Link>
+                  <Link href={projectPath(lang, selected.slug)} className="pv-ul inline-flex min-h-11 items-center text-sm font-medium">{t.projects.openPage}</Link>
                 </div>
               </div>
             </div>

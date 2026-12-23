@@ -1,16 +1,20 @@
 // Módulo puro (imports relativos com extensão) para rodar direto no node --test.
 import { SITE } from "../content/site.ts";
 import { skills } from "../content/skills.ts";
+import { ui } from "../content/ui.ts";
+import { LANG_TAG, homePath, type Lang } from "./i18n.ts";
 
 const PERSON_ID = `${SITE.url}/#person`;
 const WEBSITE_ID = `${SITE.url}/#website`;
 const PROFILE_ID = `${SITE.url}/#profilepage`;
-const LANG = "pt-BR";
 
 // Franq (fintech): empregador atual, conforme src/content/timeline.ts.
 const WORKS_FOR = { "@type": "Organization", name: "Franq" } as const;
 
-export function buildSiteJsonLd() {
+export function buildSiteJsonLd(lang: Lang = "pt") {
+  const t = ui[lang].jsonld;
+  const pageUrl = lang === "pt" ? SITE.url : `${SITE.url}${homePath(lang)}`;
+  const LANG = LANG_TAG[lang];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -18,10 +22,10 @@ export function buildSiteJsonLd() {
         "@type": "Person",
         "@id": PERSON_ID,
         name: SITE.name,
-        jobTitle: SITE.jobTitle,
+        jobTitle: t.jobTitle,
         url: SITE.url,
         image: `${SITE.url}/image_perfil.png`,
-        description: `${SITE.jobTitle} em Juatuba, MG. Desenvolve aplicações web e mobile com React, Next.js, TypeScript e Python/Django.`,
+        description: t.description,
         sameAs: [SITE.github, SITE.linkedin],
         knowsAbout: skills.map((s) => s.s),
         worksFor: WORKS_FOR,
@@ -33,8 +37,8 @@ export function buildSiteJsonLd() {
       },
       {
         "@type": "WebSite",
-        "@id": WEBSITE_ID,
-        url: SITE.url,
+        "@id": `${WEBSITE_ID}-${lang}`,
+        url: pageUrl,
         name: SITE.name,
         inLanguage: LANG,
         publisher: { "@id": PERSON_ID },
@@ -42,11 +46,11 @@ export function buildSiteJsonLd() {
       },
       {
         "@type": "ProfilePage",
-        "@id": PROFILE_ID,
-        url: SITE.url,
-        name: `${SITE.name} | ${SITE.jobTitle}`,
+        "@id": `${PROFILE_ID}-${lang}`,
+        url: pageUrl,
+        name: t.profileName,
         inLanguage: LANG,
-        isPartOf: { "@id": WEBSITE_ID },
+        isPartOf: { "@id": `${WEBSITE_ID}-${lang}` },
         mainEntity: { "@id": PERSON_ID },
       },
     ],

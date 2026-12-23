@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SITE } from "@/content/site";
+import { WRAP, H, UL, B } from "@/content/project-styles";
 import PsiqueDemo from "@/components/home/demos/PsiqueDemo";
 import FinanceDemo from "@/components/home/demos/FinanceDemo";
 import EntrelinhasDemo from "@/components/home/demos/EntrelinhasDemo";
@@ -16,10 +17,6 @@ export type Project = {
   demo?: ReactNode;
 };
 
-const WRAP = "space-y-4 md:space-y-6 text-[var(--muted)] text-base md:text-lg leading-relaxed";
-const H = "text-[var(--ink)] text-lg md:text-xl font-semibold tracking-tight mt-8 md:mt-10 mb-3";
-const UL = "list-disc pl-5 space-y-2 md:space-y-3";
-const B = "font-medium text-[var(--ink)]";
 
 export const projects: Project[] = [
   {
