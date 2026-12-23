@@ -89,21 +89,21 @@ function FloatingNav({ lang }: { lang: Lang }) {
   }, [active]);
 
   return (
-    <header className="fixed left-1/2 top-5 z-40 -translate-x-1/2">
-      <nav aria-label={t.aria} className="flex items-center gap-1 rounded-full border border-[var(--line-strong)] bg-[#0a0908]/70 p-1.5 backdrop-blur-xl">
-        <ul ref={listRef} className="relative flex items-center">
+    <header className="pointer-events-none fixed inset-x-2 top-3 z-40 flex justify-center sm:top-5">
+      <nav aria-label={t.aria} className="pointer-events-auto flex min-w-0 max-w-full items-center gap-1 rounded-full border border-[var(--line-strong)] bg-[#0a0908]/70 p-1 backdrop-blur-xl sm:p-1.5">
+        <ul ref={listRef} className="relative flex min-w-0 items-center overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <span ref={indRef} aria-hidden className="pv-nav-ind absolute left-0 top-0 h-full rounded-full bg-[var(--surface-2)] ring-1 ring-[var(--line-strong)]" />
           {t.items.map(([id, label]) => (
             <li key={id} data-id={id} className="relative">
               <a href={`#${id}`} aria-current={active === id ? "true" : undefined}
-                className={`block rounded-full px-3.5 py-2 text-[13px] transition-colors sm:px-4 ${active === id ? "text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>
+                className={`block whitespace-nowrap rounded-full px-2.5 py-2 text-xs transition-colors sm:px-4 sm:text-[13px] ${active === id ? "text-[var(--ink)]" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>
                 {label}
               </a>
             </li>
           ))}
         </ul>
         <Link href={homePath(other)} hrefLang={other} lang={other} aria-label={t.switchLabel}
-          className="pv-mono ml-1 inline-flex min-h-9 items-center rounded-full border border-[var(--line-strong)] px-3 text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]">
+          className="pv-mono ml-1 inline-flex min-h-9 shrink-0 items-center rounded-full border border-[var(--line-strong)] px-3 text-xs text-[var(--muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)]">
           {t.switchShort}
         </Link>
       </nav>
@@ -351,11 +351,11 @@ export default function HomePage({ githubStats, lang }: { githubStats: GithubSta
         open={selected !== null}
         onClose={() => setSelected(null)}
         label={selected?.title}
-        panelClassName="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-2xl"
+        panelClassName="flex max-h-[92dvh] w-full sm:max-h-[85vh] max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-2xl"
       >
         {selected && (
           <>
-            <div className={`relative shrink-0 overflow-hidden border-b border-[var(--line)] ${selected.demo && tab === "preview" ? "h-28 sm:h-32" : "h-40 sm:h-56"}`}>
+            <div className={`relative shrink-0 overflow-hidden border-b border-[var(--line)] ${selected.demo && tab === "preview" ? "h-24 sm:h-32" : "h-40 sm:h-56"}`}>
               {selected.image && <Image src={selected.image} alt="" fill sizes="896px" className="object-cover opacity-30 blur-[2px]" />}
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--surface)] to-transparent" />
               <button type="button" onClick={() => setSelected(null)} aria-label={t.projects.close}
@@ -378,7 +378,7 @@ export default function HomePage({ githubStats, lang }: { githubStats: GithubSta
               </div>
             )}
             {selected.demo && tab === "preview" ? (
-              <div className="overflow-y-auto p-6 sm:p-10">
+              <div className="overflow-y-auto p-4 sm:p-10">
                 <p className="mb-4 flex items-center justify-center gap-2 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-4 py-2.5 text-center text-sm text-[var(--ink)]">
                   <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
                   {t.projects.demoNote}

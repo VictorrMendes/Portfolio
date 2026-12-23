@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { Menu, X } from "lucide-react";
 import { LANG_TAG, type Lang } from "@/lib/i18n";
 
 /* Réplica do Psique (D:\projetos\psique\frontend): mesmas telas, classes e textos, com dados fictícios. */
@@ -178,6 +179,7 @@ export default function PsiqueDemo({ lang = "pt" }: { lang?: Lang }) {
   const monthLabel = new Date("2026-12-01T00:00:00Z").toLocaleDateString(tag, { month: "long", year: "numeric", timeZone: "UTC" });
 
   const [view, setView] = useState<View>("painel");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [day, setDay] = useState(22);
   const [appts, setAppts] = useState(APPTS);
   const [pays, setPays] = useState(PAYS);
@@ -242,7 +244,7 @@ export default function PsiqueDemo({ lang = "pt" }: { lang?: Lang }) {
     <div className="relative overflow-hidden rounded-2xl bg-[#f4f7fb] text-slate-900 shadow-2xl">
       <div className="flex h-[600px] flex-col gap-3 p-3 md:flex-row">
         {/* Sidebar */}
-        <aside className="flex shrink-0 flex-col rounded-[24px] bg-[#0a1020] p-4 text-white md:w-[200px] md:p-5">
+        <aside className="relative z-20 flex shrink-0 flex-col rounded-[24px] bg-[#0a1020] p-4 text-white md:w-[200px] md:p-5">
           <div className="flex items-center gap-2.5 md:mb-6">
             <div className="relative grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#6d5efc] to-violet-500 shadow-lg shadow-[#6d5efc]/30">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -256,13 +258,17 @@ export default function PsiqueDemo({ lang = "pt" }: { lang?: Lang }) {
               <p className="text-[12px] font-bold leading-tight tracking-[0.18em]"> PSIQUE</p>
               <p className="mt-0.5 text-[9px] uppercase leading-tight tracking-[0.22em] text-white/35">{t.brand}</p>
             </div>
+            <button type="button" aria-label="Menu" aria-expanded={menuOpen} aria-controls="psique-nav" onClick={() => setMenuOpen((o) => !o)}
+              className="ml-auto grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl bg-white/[.08] text-white transition hover:bg-white/[.14] md:hidden">
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           </div>
-          <nav className="mt-3 flex gap-1.5 overflow-x-auto md:mt-0 md:flex-col md:space-y-1 md:gap-0 md:overflow-visible">
+          <nav id="psique-nav" className={`${menuOpen ? "flex" : "hidden"} absolute inset-x-0 top-full mt-2 flex-col gap-1 rounded-[20px] bg-[#0a1020] p-2 shadow-2xl ring-1 ring-white/10 md:static md:mt-0 md:flex md:gap-0 md:space-y-1 md:rounded-none md:bg-transparent md:p-0 md:shadow-none md:ring-0`}>
             {NAV.map((l) => {
               const active = l.view === view;
               return (
-                <button key={l.n} type="button" disabled={!l.view} onClick={() => l.view && setView(l.view)} title={l.view ? undefined : t.soon}
-                  className={`flex shrink-0 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left text-[13px] transition md:w-full ${active ? "bg-white/[.12] text-white" : l.view ? "cursor-pointer text-white/70 hover:bg-white/[.08] hover:text-white" : "cursor-default text-white/35"}`}>
+                <button key={l.n} type="button" disabled={!l.view} onClick={() => { if (l.view) { setView(l.view); setMenuOpen(false); } }} title={l.view ? undefined : t.soon}
+                  className={`flex w-full shrink-0 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left text-[13px] transition ${active ? "bg-white/[.12] text-white" : l.view ? "cursor-pointer text-white/70 hover:bg-white/[.08] hover:text-white" : "cursor-default text-white/35"}`}>
                   <span>{t.nav[l.key]}</span><span className="hidden text-[11px] text-white/35 md:inline">{l.n}</span>
                 </button>
               );
