@@ -350,6 +350,7 @@ export default function HomePage({ githubStats, lang }: { githubStats: GithubSta
       <Modal
         open={selected !== null}
         onClose={() => setSelected(null)}
+        label={selected?.title}
         panelClassName="flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--surface)] shadow-2xl"
       >
         {selected && (

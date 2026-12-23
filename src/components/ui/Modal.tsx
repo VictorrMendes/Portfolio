@@ -9,9 +9,11 @@ type ModalProps = {
   onClose: () => void;
   children: React.ReactNode;
   panelClassName?: string;
+  /** nome acessível do diálogo */
+  label?: string;
 };
 
-const Modal = ({ open, onClose, children, panelClassName = "" }: ModalProps) => {
+const Modal = ({ open, onClose, children, panelClassName = "", label }: ModalProps) => {
   useEffect(() => {
     if (!open) return;
 
@@ -48,6 +50,7 @@ const Modal = ({ open, onClose, children, panelClassName = "" }: ModalProps) => 
           >
             <motion.div
               role="dialog"
+              aria-label={label}
               aria-modal="true"
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
