@@ -132,7 +132,7 @@ const en: typeof pt = {
     jobTitle: "Full Stack Software Engineer",
     intro: "Full stack developer and Computer Science student. This is my space to share what I build and what I learn along the way.",
     viewProjects: "View projects",
-    resume: "Download résumé (PT)",
+    resume: "Download résumé",
     commandAria: "Command: whoami",
     portraitAlt: "Portrait of Victor Mendes",
     role: "Full stack developer",

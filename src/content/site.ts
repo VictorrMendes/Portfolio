@@ -9,4 +9,5 @@ export const SITE = {
   githubUsername: "VictorrMendes",
   linkedin: "https://www.linkedin.com/in/victor-mendes-de-souza-728270234/",
   resumeUrl: "/Currculo_Victor_Mendes_Desenvolvedor.pdf",
+  resumeUrlEn: "/Resume_Victor_Mendes_Full_Stack_Developer.pdf",
 } as const;

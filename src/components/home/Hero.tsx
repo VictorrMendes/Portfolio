@@ -24,7 +24,7 @@ export default function Hero({ lang }: { lang: Lang }) {
           <a href="#projetos" className="group inline-flex items-center gap-2 rounded-full bg-[var(--ink)] px-6 py-3.5 text-sm font-medium text-[#0a0908] transition-transform motion-safe:hover:-translate-y-0.5">
             {t.viewProjects} <ArrowDown size={16} className="transition-transform motion-safe:group-hover:translate-y-0.5" aria-hidden />
           </a>
-          <a href={SITE.resumeUrl} download className="inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] px-6 py-3.5 text-sm font-medium transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">
+          <a href={lang === "en" ? SITE.resumeUrlEn : SITE.resumeUrl} download className="inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] px-6 py-3.5 text-sm font-medium transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]">
             <Download size={16} aria-hidden /> {t.resume}
           </a>
         </div>
