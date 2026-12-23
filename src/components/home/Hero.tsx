@@ -38,7 +38,7 @@ export default function Hero({ lang }: { lang: Lang }) {
           <span className="pv-mono ml-3 text-[11px] text-[var(--muted)]">~/victor/portfolio</span>
         </div>
         <div className="p-5 sm:p-7">
-          <p className="pv-mono flex items-center gap-2 text-[13px]" aria-label={t.commandAria}>
+          <p role="img" className="pv-mono flex items-center gap-2 text-[13px]" aria-label={t.commandAria}>
             <span className="text-[var(--accent)]" aria-hidden>❯</span>
             <span className="pv-hero-command" aria-hidden>whoami</span>
           </p>
